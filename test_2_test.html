@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>test 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#2563eb;--bluebg:#eff6ff;--green:#16a34a;--greenbg:#f0fdf4;--greentext:#15803d;--red:#dc2626;--redbg:#fef2f2;--amber:#d97706;--amberbg:#fffbeb;--text:#1a1a18;--text2:#5c5954;--text3:#9a9690;--bg:#fff;--bg2:#f7f6f4;--border:#e2dfd8;--r:10px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg2);min-height:100vh;color:var(--text);padding:1.5rem 1rem}
+.wrap{max-width:640px;margin:0 auto}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:12px}
+input[type=text],textarea{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;display:block}
+input:focus,textarea:focus{outline:none;border-color:var(--blue)}
+textarea{resize:vertical;min-height:90px}
+.primary-btn{width:100%;padding:12px;font-size:15px;font-weight:700;border-radius:8px;cursor:pointer;border:none;font-family:inherit;transition:.15s}
+.opt{width:100%;text-align:left;padding:11px 14px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;font-family:inherit;transition:.12s}
+.opt:hover{background:var(--bluebg);border-color:#93c5fd}.opt.sel{border-color:var(--blue);background:var(--bluebg)}
+.key{width:28px;height:28px;border-radius:50%;background:var(--bg2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;transition:.12s}
+.sel .key{background:var(--blue);border-color:var(--blue);color:#fff}
+.prog{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:10px 0}
+.prog-fill{height:100%;background:var(--blue);transition:width .3s}
+.timer{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.timer.warn{color:var(--red)}
+.score-big{font-size:56px;font-weight:800;line-height:1}
+.fb{background:var(--bg2);border-left:3px solid var(--blue);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px;line-height:1.7;color:var(--text2);margin-top:12px;white-space:pre-wrap}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:700}
+.hrt-warn{background:#fff7ed;border:1.5px solid #fed7aa;border-radius:8px;padding:10px 14px;font-size:13px;color:#9a3412;margin-bottom:10px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- REGISTRATION -->
+<div id="s-reg">
+  <div class="card" style="max-width:480px;margin:0 auto;padding:1.75rem">
+    <div style="font-size:22px;font-weight:800;margin-bottom:6px">test 2</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:12px">20 questions · 10 min · Pass: 70%</div>
+    <div class="hrt-warn">🛡 This test uses HRT. Tab switching and focus loss are logged.</div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin:12px 0 6px">Your full name</div>
+    <input type="text" id="sname" placeholder="Enter your name" style="margin-bottom:14px"/>
+    <button id="btn-start" class="primary-btn" style="background:var(--blue);color:#fff">Start test →</button>
+  </div>
+</div>
+
+<!-- TEST FORM -->
+<div id="s-test" class="hidden">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+    <div>
+      <div style="font-size:16px;font-weight:800">test 2</div>
+      <div style="font-size:12px;color:var(--text3)" id="s-student"></div>
+    </div>
+    <div class="timer" id="s-timer"></div>
+  </div>
+  <div class="prog"><div class="prog-fill" id="s-prog" style="width:0%"></div></div>
+  <div id="s-hrt-alert" class="hidden hrt-warn"></div>
+  <div id="s-questions"></div>
+  <!-- Submit is OUTSIDE s-questions so it never gets wiped when questions render -->
+  <div style="margin-top:16px;text-align:right">
+    <button id="btn-submit" class="primary-btn" style="background:var(--text);color:#fff;width:auto;padding:10px 24px">Submit test →</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="s-done" class="hidden">
+  <div class="card" style="text-align:center;padding:2rem">
+    <div style="font-size:13px;color:var(--text3);margin-bottom:8px" id="d-name"></div>
+    <div class="score-big" id="d-score"></div>
+    <div style="font-size:14px;color:var(--text2);margin:8px 0 12px" id="d-frac"></div>
+    <div id="d-badge" style="margin-bottom:4px"></div>
+    <div class="fb" id="d-fb">Generating feedback…</div>
+    <div id="d-hrt" class="hidden" style="margin-top:10px;background:var(--amberbg);border-radius:8px;padding:10px 14px;font-size:13px;color:#92400e;text-align:left"></div>
+  </div>
+  
+  <div style="background:var(--greenbg);border:1.5px solid #86efac;border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:12px">
+    <div style="font-size:13px;font-weight:800;color:var(--greentext);margin-bottom:4px">✉️ Send your result to your teacher</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Click below — your email app opens with your result pre-filled. Just press Send.</div>
+    <a id="d-email-link" href="#" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;background:var(--green);color:#fff;font-weight:700;font-size:14px;border-radius:8px;text-decoration:none">✉️ Email my result to Finley</a>
+  </div>
+  <div style="text-align:center">
+    <button id="btn-retake" class="primary-btn" style="background:var(--bg2);color:var(--text);border:1.5px solid var(--border);width:auto;padding:8px 20px">↺ Retake test</button>
+  </div>
+</div>
+
+</div><!-- /.wrap -->
+
+<script>
+(function(){
+  var T={"title":"test 2","timeLimit":10,"passMark":70,"questions":[{"type":"mc","text":"What is the purpose of the wing main spar?","options":["To withstand bending and torsional loads.","To withstand compressive and torsional loads.","To withstand compressive and shear loads.","To withstand bending and shear loads."],"correct":0,"explanation":""},{"type":"mc","text":"What is the purpose of wing ribs?","options":["To withstand the fatigue stresses.","To shape the wing and support the skin.","To house the fuel and the landing gear.","To provide local support for the skin."],"correct":1,"explanation":""},{"type":"mc","text":"What is the purpose of stringers?","options":["To absorb the torsional and compressive stresses.","To produce stress risers and support the fatigue metres.","To prevent buckling and bending by supporting and stiffening the skin.","To support the primary control surfaces."],"correct":2,"explanation":""},{"type":"mc","text":"The airframe structure must remain substantially intact after experiencing:","options":["the design ultimate load times a 1.5 safety factor.","the design limit load plus the design ultimate load.","three times the safety factor.","the design limit load times a 1.5 factor of safety."],"correct":3,"explanation":""},{"type":"mc","text":"In the construction of airframes the primary purpose of frames or formers is to:","options":["provide a means of attaching the stringers and skin panels.","oppose hoop stresses and provide shape and form to the fuselage.","form the entrance door posts.","support the wings."],"correct":1,"explanation":""},{"type":"mc","text":"How can wing bending moments be reduced in flight?","options":["By using aileron ‘up-float’ and keeping the centre section fuel tanks full for as long as possible.","By using aileron ‘up-float’ and using the fuel in the wings last.","By having tail-mounted engines and using aileron ‘down-float’.","By having wing-mounted engines and using the wing fuel first."],"correct":1,"explanation":""},{"type":"mc","text":"is changed before its predicted life is reached","options":["1 and 2 apply.","1 and 3 apply.","2, 3 and 4 apply.","all of the above apply."],"correct":2,"explanation":""},{"type":"mc","text":"is secondary structure of no structural significance.","options":["1 and 2 apply.","1 and 3 apply.","3 and 4 apply.","all of the above apply."],"correct":1,"explanation":""},{"type":"mc","text":"The skin of a modern pressurised aircraft:","options":["is made up of light alloy steel sheets built on the monocoque principle.","houses the crew and the payload.","provides aerodynamic lift and prevents corrosion by keeping out adverse weather.","is primary load bearing structure carrying much of the structural loads."],"correct":3,"explanation":""},{"type":"mc","text":"The primary purpose of the fuselage is to:","options":["support the wings.","house the crew and payload.","keep out adverse weather.","provide access to the cockpit."],"correct":1,"explanation":""},{"type":"mc","text":"Station numbers (Stn) and water lines (WL) are:","options":["a means of locating airframe structure and components.","passenger seat locations.","runway markings for guiding the aircraft to the terminal.","compass alignment markings."],"correct":0,"explanation":""},{"type":"mc","text":"Flight deck windows are constructed from:","options":["an amalgam of strengthened glass and vinyl with rubber pressure seals.","strengthened glass with shock absorbing clear vinyl interlayers and rubber pressure seals.","strengthened clear vinyl with an electrical conducting coat for de-icing and rubber pressure seals.","strengthened glass with rubber seals."],"correct":1,"explanation":""},{"type":"mc","text":"A cantilever wing:","options":["is externally braced with either struts and/or bracing wires.","is supported at one end only with no external bracing.","has both an upper and lower airfoil section.","folds at the root section to ease storage in confined spaces."],"correct":1,"explanation":""},{"type":"mc","text":"A torsion box:","options":["is a structure within the fuselage to withstand compression, bending and twisting loads.","is a structure formed between the wing spars, skin and ribs to resist bending and twisting loads.","is a structure within the wing for housing the fuel tanks, flight controls and landing gear.","is a structure designed to reduce the weight."],"correct":1,"explanation":""},{"type":"mc","text":"A lightening hole in a rib:","options":["prevents lightning strikes damaging the fuselage.","provides a means of passing cables and controls through a pressure bulkhead.","collects and disposes of electrical charges.","lightens and stiffens the structure."],"correct":2,"explanation":""},{"type":"mc","text":"Control surface flutter:","options":["provides additional lift for take off and landing in the event of engine failure.","occurs at high angles of attack.","is a destructive vibration that must be damped out within the flight envelope.","is a means of predicting the critical safe life of the wing."],"correct":3,"explanation":""},{"type":"mc","text":"Control surface flutter is minimised by:","options":["reducing the moment of the critical engine.","aerodynamic balance of the control cables.","changing the wings before they reach their critical life.","mass balance of the control surface."],"correct":2,"explanation":""},{"type":"mc","text":"A damage tolerant structure:","options":["has degree of structural strength redundancy spread over a large area.","is light, non load bearing structure, damage to which will not adversely affect the aircraft.","is replaced when it reaches its predicted life.","need not be repaired until the aircraft undergoes deep maintenance."],"correct":0,"explanation":""},{"type":"mc","text":"Aircraft structures consists mainly of:","options":["light alloy steel sheets with copper rivets and titanium or steel materials at points requiring high","magnesium alloy sheets with aluminium rivets and titanium or steel at points requiring high strength.","aluminium alloy sheets and rivets with titanium or steel materials at points requiring high strength.","aluminium sheets and rivets with titanium or steel materials at points requiring high strength."],"correct":0,"explanation":""},{"type":"mc","text":"The Maximum Zero Fuel Mass (MZFM) of an aircraft is:","options":["the maximum permissible take off mass of the aircraft.","the maximum permissible mass of an aircraft with no useable fuel.","the maximum permissible mass of an aircraft with zero payload.","the maximum permissible landing mass."],"correct":1,"explanation":""}],"hrt":{"shuffle":true,"shuffleOpts":true,"tabDetect":true,"timePerQ":true,"idLock":true},"email":"talianfinley@gmail.com","teacherName":"Finley"};
+  function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function sfl(a){var r=a.slice();for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=r[i];r[i]=r[j];r[j]=tmp;}return r;}
+  function $(id){return document.getElementById(id);}
+
+  var ans={},student='',tInt=null,tLeft=0,qOrd=[],optOrd={},qTimes={},qStart=null,curQ=0,tabs=0,foc=0;
+  var fScore=null,fCorrect=0,fMC=0,fPassed=false,fDetail=[];
+
+  // Wire up start button
+  $('btn-start').addEventListener('click', startTest);
+  $('sname').addEventListener('keydown', function(e){if(e.key==='Enter')startTest();});
+  // Wire up submit button ONCE here, never inside renderQs
+  $('btn-submit').addEventListener('click', submitTest);
+  $('btn-retake').addEventListener('click', function(){location.reload();});
+
+  function startTest(){
+    student = $('sname').value.trim();
+    if(!student){alert('Please enter your name.');return;}
+    $('s-reg').classList.add('hidden');
+    $('s-test').classList.remove('hidden');
+    $('s-student').textContent = 'Student: '+student;
+    qOrd = T.hrt&&T.hrt.shuffle ? sfl(T.questions.map(function(_,i){return i;})) : T.questions.map(function(_,i){return i;});
+    qOrd.forEach(function(qi){
+      var q=T.questions[qi];
+      if(q.type==='mc'){
+        var o=q.options.map(function(o,j){return{o:o,j:j};}).filter(function(x){return x.o.trim();});
+        optOrd[qi] = T.hrt&&T.hrt.shuffleOpts ? sfl(o) : o;
+      }
+    });
+    renderQs();
+    if(T.hrt&&T.hrt.tabDetect){
+      document.addEventListener('visibilitychange',function(){if(document.hidden){tabs++;showA('Tab switch ('+tabs+'x) — logged.');}});
+      window.addEventListener('blur',function(){foc++;showA('Focus loss ('+foc+'x) — logged.');});
+    }
+    if(T.timeLimit>0){tLeft=T.timeLimit*60;updT();tInt=setInterval(function(){tLeft--;updT();if(tLeft<=0){clearInterval(tInt);submitTest();}},1000);}
+    qStart=Date.now();
+  }
+
+  function showA(m){
+    var el=$('s-hrt-alert');
+    el.textContent=m;el.classList.remove('hidden');
+    clearTimeout(el._t);el._t=setTimeout(function(){el.classList.add('hidden');},5000);
+  }
+  function updT(){
+    var m=Math.floor(tLeft/60),s=tLeft%60;
+    var el=$('s-timer');
+    el.textContent=m+':'+(s<10?'0':'')+s;
+    el.className='timer'+(tLeft<60?' warn':'');
+  }
+
+  function renderQs(){
+    var L=['A','B','C','D'];
+    $('s-questions').innerHTML=qOrd.map(function(qi,pos){
+      var q=T.questions[qi];
+      var opts=optOrd[qi]||q.options.map(function(o,j){return{o:o,j:j};}).filter(function(x){return x.o.trim();});
+      return '<div class="card">'+
+        '<div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em">Question '+(pos+1)+' of '+qOrd.length+'</div>'+
+        '<div style="font-size:15px;font-weight:600;line-height:1.6;margin-bottom:14px">'+esc(q.text)+'</div>'+
+        (q.type==='mc'
+          ? opts.map(function(item,dj){return '<button class="opt" data-pos="'+pos+'" data-qi="'+qi+'" data-rj="'+item.j+'" data-dj="'+dj+'"><span class="key">'+L[dj]+'</span><span>'+esc(item.o)+'</span></button>';}).join('')
+          : '<textarea class="sa" data-pos="'+pos+'" data-qi="'+qi+'" placeholder="Type your answer here…" style="margin-top:4px"></textarea>'
+        )+'</div>';
+    }).join('');
+
+    // Attach option clicks via event delegation — one listener on container, never stacks
+    var qc=$('s-questions');
+    qc.addEventListener('click', function(e){
+      var btn=e.target.closest('.opt');
+      if(!btn)return;
+      var pos=+btn.dataset.pos,qi=+btn.dataset.qi,rj=+btn.dataset.rj,dj=+btn.dataset.dj;
+      rqt(pos);
+      ans[qi]=rj;
+      qc.querySelectorAll('.opt[data-pos="'+pos+'"]').forEach(function(b){b.classList.toggle('sel',+b.dataset.dj===dj);});
+      uprog();
+    });
+    qc.querySelectorAll('.sa').forEach(function(ta){
+      ta.addEventListener('input',function(){rqt(+ta.dataset.pos);ans[+ta.dataset.qi]=ta.value;uprog();});
+    });
+  }
+
+  function rqt(pos){
+    if(!T.hrt||!T.hrt.timePerQ)return;
+    var now=Date.now();
+    if(curQ!==pos){if(qStart)qTimes[curQ]=(qTimes[curQ]||0)+Math.round((now-qStart)/1000);curQ=pos;qStart=now;}
+  }
+  function uprog(){
+    $('s-prog').style.width=Math.round(Object.keys(ans).length/T.questions.length*100)+'%';
+  }
+
+  async function submitTest(){
+    clearInterval(tInt);
+    if(qStart)qTimes[curQ]=(qTimes[curQ]||0)+Math.round((Date.now()-qStart)/1000);
+    var ua=T.questions.filter(function(_,i){return ans[i]===undefined||ans[i]==='';}).length;
+    if(ua>0&&!confirm(ua+' unanswered. Submit anyway?'))return;
+    if(T.hrt&&T.hrt.idLock){
+      var cn=window.prompt('Identity confirmation — type your name exactly:');
+      if(!cn||cn.trim().toLowerCase()!==student.toLowerCase()){alert('Name did not match. Blocked.');return;}
+    }
+    $('btn-submit').disabled=true;
+    var correct=0,mc=0;
+    fDetail=T.questions.map(function(q,i){
+      if(q.type==='mc'){mc++;var ok=ans[i]===q.correct;if(ok)correct++;return{ok:ok,chosen:ans[i],t:(qTimes[qOrd.indexOf(i)]||0)};}
+      return{answer:ans[i]||''};
+    });
+    fScore=mc>0?Math.round(correct/mc*100):null;fCorrect=correct;fMC=mc;fPassed=fScore!==null&&fScore>=T.passMark;
+    $('s-test').classList.add('hidden');$('s-done').classList.remove('hidden');
+    $('d-name').textContent=student;
+    $('d-score').textContent=fScore!==null?fScore+'%':'—';
+    $('d-frac').textContent=mc?correct+' / '+mc+' correct':'Short-answer — awaiting review';
+    $('d-badge').innerHTML=fScore!==null?(fPassed?'<span class="badge" style="background:var(--greenbg);color:var(--green)">✓ Passed</span>':'<span class="badge" style="background:var(--redbg);color:var(--red)">✗ Not passed</span>'):'<span class="badge" style="background:var(--amberbg);color:var(--amber)">Pending</span>';
+    if(tabs>0||foc>0){$('d-hrt').classList.remove('hidden');$('d-hrt').innerHTML='HRT: '+(tabs?'Tab switch '+tabs+'x. ':'')+(foc?'Focus loss '+foc+'x.':'');}
+    if(T.email){
+      var wrong=T.questions.map(function(q,i){return{q:q,d:fDetail[i]};}).filter(function(x){return x.q.type==='mc'&&!x.d.ok;});
+      var body='RESULT CARD
+========================
+Test: '+T.title+'
+Student: '+student+'
+Date: '+new Date().toLocaleString()+'
+Score: '+(fScore!==null?fScore+'%':'N/A')+' ('+correct+'/'+mc+' correct)
+Result: '+(fScore!==null?(fPassed?'PASSED':'NOT PASSED'):'PENDING REVIEW')+'
+';
+      if(tabs||foc)body+='HRT Flags: tab switches x'+tabs+', focus loss x'+foc+'
+';
+      body+='========================
+';
+      if(wrong.length){body+='
+Questions missed ('+wrong.length+'):
+';wrong.forEach(function(x,i){body+=(i+1)+'. '+x.q.text+'
+   Answered: '+(x.q.options[x.d.chosen!=null?x.d.chosen:0]||'unanswered')+'
+   Correct: '+x.q.options[x.q.correct]+'
+';});}
+      else body+='
+All multiple choice questions answered correctly!
+';
+      if(T.teacherName)body+='
+— Sent via TestPortal Pro to '+T.teacherName;
+      var link=$('d-email-link');
+      if(link)link.href='mailto:'+encodeURIComponent(T.email)+'?subject='+encodeURIComponent('[TestPortal] '+T.title+' — '+student+' — '+(fScore!==null?fScore+'%':'pending'))+'&body='+encodeURIComponent(body);
+    }
+    $('d-fb').textContent='Generating personalised feedback…';
+    try{
+      var wrong=T.questions.map(function(q,i){return{q:q,d:fDetail[i]};}).filter(function(x){return x.q.type==='mc'&&!x.d.ok;});
+      var prompt='Student "'+student+'" scored '+(fScore!==null?fScore+'%':'pending')+' on "'+T.title+'" ('+correct+'/'+mc+'). '+(wrong.length?'Missed: '+wrong.map(function(x){return '"'+x.q.text+'" chose "'+(x.q.options[x.d.chosen!=null?x.d.chosen:0]||'none')+'" correct "'+x.q.options[x.q.correct]+'"';}).join('; '):'All correct!')+' Write warm 3-4 sentence personalised feedback. Address by name. Strengths, review areas, encouragement.';
+      var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,messages:[{role:'user',content:prompt}]})});
+      if(r.ok){var d=await r.json();$('d-fb').textContent=d.content&&d.content.map(function(c){return c.text||'';}).join('')||'';}else throw 0;
+    }catch(e){$('d-fb').textContent=fPassed?'Well done, '+student+'! You passed — keep it up!':'Good effort, '+student+'! Review the missed questions and try again.';}
+  }
+})();
+</script>
+</body>
+</html>
